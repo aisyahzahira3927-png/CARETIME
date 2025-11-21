@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARETIME - Pengingat Kegiatan Positif</title>
+<script src="/_sdk/data_sdk.js"></script>
+<script src="/_sdk/element_sdk.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+height: 100%;
+overflow-x: hidden;
+}
+
+html {
+height: 100%;
+}
+
+@keyframes float {
+0%, 100% { transform: translateY(0px); }
+50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.05); }
+}
+
+@keyframes spin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+
+.float-animation {
+animation: float 3s ease-in-out infinite;
+}
+
+.bounce-animation {
+animation: bounce 0.5s ease-in-out;
+}
+
+.activity-card {
+transition: all 0.3s ease;
+}
+
+.activity-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 16px rgba(139, 92, 246, 0.2);
+}
+
+.pet-container {
+position: relative;
+width: 150px;
+height: 150px;
+margin: 0 auto;
+}
+
+.notification-badge {
+animation: bounce 0.5s ease-in-out infinite;
+}
+
+.modal-overlay {
+backdrop-filter: blur(4px);
+}
+
+.reward-card {
+transition: all 0.3s ease;
+cursor: pointer;
+}
+
+.reward-card:hover {
+transform: scale(1.05);
+}
+
+.pet-select-card {
+transition: all 0.3s ease;
+cursor: pointer;
+}
+
+.pet-select-card:hover {
+transform: scale(1.1);
+}
+
+.pet-select-card.selected {
+border: 3px solid #7c3aed;
+background: linear-gradient(to bottom right, #ede9fe, #ddd6fe);
+}
+
+.chat-bubble {
+position: relative;
+background: white;
+border-radius: 20px;
+padding: 12px 20px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+animation: bubble-pop 0.3s ease-out;
+}
+
+.chat-bubble::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 50%;
+transform: translateX(-50%);
+width: 0;
+height: 0;
+border-left: 10px solid transparent;
+border-right: 10px solid transparent;
+border-top: 10px solid white;
+}
+
+@keyframes bubble-pop {
+0% {
+transform: scale(0);
+opacity: 0;
+}
+50% {
+transform: scale(1.05);
+}
+100% {
+transform: scale(1);
+opacity: 1;
+}
+}
+
+.motivational-banner {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+animation: gradient-shift 3s ease infinite;
+}
+
+@keyframes gradient-shift {
+0%, 100% {
+background-position: 0% 50%;
+}
+50% {
+background-position: 100% 50%;
+}
+}
+</style>
+<style>@view-transition { navigation: auto; }</style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-blue-100 to-purple-200 min-h-full"><!-- Login/Register Screen -->
+<div id="authScreen" class="min-h-full flex items-center justify-center p-4">
+<div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+<div class="text-center mb-8">
+<div class="text-6xl mb-4">
+🌟
+</div>
+<h1 id="appTitle" class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">CARETIME</h1>
+<p id="appTagline" class="text-gray-600 text-sm">Jaga kesehatan, raih prestasi!</p>
+</div><!-- Login Form -->
+<form id="loginForm" class="space-y-4">
+<h2 class="text-2xl font-bold text-gray-800 mb-4">Masuk</h2>
+<div><label class="block text-gray-700 font-medium mb-2">Nama Lengkap</label> <input type="text" id="loginName" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Masukkan nama kamu">
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Password</label>
+<div class="relative"><input type="password" id="loginPassword" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors pr-12" placeholder="Masukkan password"> <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600">
+<svg id="loginEyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+</svg></button>
+</div>
+</div><button type="submit" id="loginButton" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Masuk </button>
+<div class="text-center"><button type="button" onclick="showRegisterForm()" class="text-purple-600 hover:text-purple-700 font-medium"> Belum punya akun? Daftar di sini </button>
+</div>
+</form><!-- Register Form -->
+<form id="registerForm" class="space-y-4 hidden">
+<h2 class="text-2xl font-bold text-gray-800 mb-4">Daftar Akun Baru</h2>
+<div><label class="block text-gray-700 font-medium mb-2">Nama Lengkap</label> <input type="text" id="registerName" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Masukkan nama kamu">
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Password</label>
+<div class="relative"><input type="password" id="registerPassword" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors pr-12" placeholder="Buat password (min. 6 karakter)"> <button type="button" onclick="togglePasswordVisibility('registerPassword', 'registerEyeIcon')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600">
+<svg id="registerEyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+</svg></button>
+</div>
+</div><button type="submit" id="registerButton" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Daftar </button>
+<div class="text-center"><button type="button" onclick="showLoginForm()" class="text-purple-600 hover:text-purple-700 font-medium"> Sudah punya akun? Masuk di sini </button>
+</div>
+</form>
+</div>
+</div><!-- Pet Selection Screen -->
+<div id="petSelectionScreen" class="hidden min-h-full flex items-center justify-center p-4">
+<div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-2xl">
+<div class="text-center mb-8">
+<h2 class="text-3xl font-bold text-gray-800 mb-2">Pilih Hewan Peliharaanmu! 🐾</h2>
+<p class="text-gray-600">Hewan ini akan menemanimu setiap hari</p>
+</div>
+<div class="grid grid-cols-4 gap-4 mb-6">
+<div class="pet-select-card bg-purple-50 rounded-2xl p-4 text-center" onclick="selectPet('🐱')">
+<div class="text-5xl mb-2">
+🐱
+</div>
+<div class="text-sm font-medium text-gray-700">
+Kucing
+</div>
+</div>
+<div class="pet-select-card bg-blue-50 rounded-2xl p-4 text-center" onclick="selectPet('🐶')">
+<div class="text-5xl mb-2">
+🐶
+</div>
+<div class="text-sm font-medium text-gray-700">
+Anjing
+</div>
+</div>
+<div class="pet-select-card bg-pink-50 rounded-2xl p-4 text-center" onclick="selectPet('🐰')">
+<div class="text-5xl mb-2">
+🐰
+</div>
+<div class="text-sm font-medium text-gray-700">
+Kelinci
+</div>
+</div>
+<div class="pet-select-card bg-orange-50 rounded-2xl p-4 text-center" onclick="selectPet('🐻')">
+<div class="text-5xl mb-2">
+🐻
+</div>
+<div class="text-sm font-medium text-gray-700">
+Beruang
+</div>
+</div>
+<div class="pet-select-card bg-purple-50 rounded-2xl p-4 text-center" onclick="selectPet('🐼')">
+<div class="text-5xl mb-2">
+🐼
+</div>
+<div class="text-sm font-medium text-gray-700">
+Panda
+</div>
+</div>
+<div class="pet-select-card bg-green-50 rounded-2xl p-4 text-center" onclick="selectPet('🦊')">
+<div class="text-5xl mb-2">
+🦊
+</div>
+<div class="text-sm font-medium text-gray-700">
+Rubah
+</div>
+</div>
+<div class="pet-select-card bg-blue-50 rounded-2xl p-4 text-center" onclick="selectPet('🐨')">
+<div class="text-5xl mb-2">
+🐨
+</div>
+<div class="text-sm font-medium text-gray-700">
+Koala
+</div>
+</div>
+<div class="pet-select-card bg-pink-50 rounded-2xl p-4 text-center" onclick="selectPet('🐹')">
+<div class="text-5xl mb-2">
+🐹
+</div>
+<div class="text-sm font-medium text-gray-700">
+Hamster
+</div>
+</div>
+</div>
+<div id="petNameSection" class="hidden space-y-4">
+<div class="text-center mb-4">
+<div class="text-7xl mb-3 float-animation" id="selectedPetDisplay"></div>
+<p class="text-gray-600">Beri nama hewan peliharaanmu!</p>
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Nama Hewan</label> <input type="text" id="petNameInput" class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Contoh: Momo, Fluffy, Lucky">
+</div><button onclick="confirmPetSelection()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Mulai Petualangan! 🚀 </button>
+</div>
+</div>
+</div><!-- Main App -->
+<div id="mainApp" class="hidden min-h-full"><!-- Header -->
+<div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 shadow-lg">
+<div class="max-w-6xl mx-auto flex justify-between items-center">
+<div>
+<h1 class="text-3xl font-bold">CARETIME</h1>
+<p class="text-purple-100 text-sm">Halo, <span id="welcomeName"></span>! ✨</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<div class="text-sm opacity-90">
+Total Poin
+</div>
+<div class="text-2xl font-bold" id="totalPoints">
+0
+</div>
+</div><button onclick="showSettings()" class="bg-white text-purple-600 p-2 rounded-full hover:bg-purple-50 transition-colors">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+</svg></button> <button onclick="showProfile()" class="bg-white text-purple-600 p-2 rounded-full hover:bg-purple-50 transition-colors">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+</svg></button>
+</div>
+</div>
+</div><!-- Navigation Tabs -->
+<div class="bg-white shadow-md sticky top-0 z-10">
+<div class="max-w-6xl mx-auto flex"><button onclick="showTab('home')" id="tabHome" class="flex-1 py-4 font-medium border-b-2 border-purple-600 text-purple-600"> 🏠 Beranda </button> <button onclick="showTab('pet')" id="tabPet" class="flex-1 py-4 font-medium border-b-2 border-transparent text-gray-500 hover:text-purple-600 transition-colors"> 🐾 Hewan Peliharaan </button> <button onclick="showTab('stats')" id="tabStats" class="flex-1 py-4 font-medium border-b-2 border-transparent text-gray-500 hover:text-purple-600 transition-colors"> 📊 Statistik </button>
+</div>
+</div><!-- Content Container -->
+<div class="max-w-6xl mx-auto p-4"><!-- Home Tab -->
+<div id="homeTab" class="space-y-6"><!-- Motivational Quote Banner -->
+<div class="motivational-banner rounded-2xl p-6 text-white shadow-lg">
+<div class="flex items-center gap-4">
+<div class="text-4xl">
+✨
+</div>
+<div class="flex-1">
+<div class="text-sm opacity-90 mb-1">
+Kata Motivasi Hari Ini
+</div>
+<div class="text-lg font-bold" id="dailyMotivation"></div>
+</div>
+</div>
+</div><!-- Quick Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-white rounded-2xl p-4 shadow-md">
+<div class="text-2xl mb-2">
+🍽️
+</div>
+<div class="text-sm text-gray-600">
+Makan Hari Ini
+</div>
+<div class="text-xl font-bold text-purple-600" id="mealCount">
+0/3
+</div>
+</div>
+<div class="bg-white rounded-2xl p-4 shadow-md">
+<div class="text-2xl mb-2">
+💧
+</div>
+<div class="text-sm text-gray-600">
+Minum Hari Ini
+</div>
+<div class="text-xl font-bold text-blue-600" id="drinkCount">
+0/8
+</div>
+</div>
+<div class="bg-white rounded-2xl p-4 shadow-md">
+<div class="text-2xl mb-2">
+⚡
+</div>
+<div class="text-sm text-gray-600">
+Poin Hari Ini
+</div>
+<div class="text-xl font-bold text-purple-600" id="todayPoints">
+0
+</div>
+</div>
+<div class="bg-white rounded-2xl p-4 shadow-md">
+<div class="text-2xl mb-2">
+🔥
+</div>
+<div class="text-sm text-gray-600">
+Streak
+</div>
+<div class="text-xl font-bold text-orange-600" id="streakCount">
+0
+</div>
+</div>
+</div><!-- Activities Section -->
+<div class="bg-white rounded-2xl p-6 shadow-md">
+<h2 class="text-2xl font-bold text-gray-800 mb-4">Kegiatan Hari Ini</h2>
+<div class="space-y-3" id="activitiesList"></div>
+</div><!-- Tasks Section -->
+<div class="bg-white rounded-2xl p-6 shadow-md">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-2xl font-bold text-gray-800">Deadline Tugas</h2><button onclick="showAddTask()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:shadow-lg transition-all"> + Tambah Tugas </button>
+</div>
+<div id="tasksList" class="space-y-3"></div>
+</div>
+</div><!-- Pet Tab -->
+<div id="petTab" class="hidden">
+<div class="bg-white rounded-2xl p-6 shadow-md mb-6">
+<h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">Hewan Peliharaanmu</h2>
+<div class="text-center mb-6"><!-- Pet Chat Bubble -->
+<div id="petChatBubble" class="chat-bubble max-w-sm mx-auto mb-6">
+<p class="text-gray-800 font-medium" id="petChatText"></p>
+</div>
+<div class="pet-container mx-auto mb-4 float-animation">
+<div class="flex flex-col items-center gap-2">
+<div id="currentPet" class="text-8xl"></div>
+<div id="petExpression" class="text-4xl"></div>
+</div>
+</div>
+<div class="flex items-center justify-center gap-2 mb-2">
+<h3 class="text-2xl font-bold text-gray-800" id="petName"></h3><button onclick="showEditPetName()" class="text-purple-600 hover:text-purple-700 p-1 transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+</svg></button>
+</div>
+<p class="text-gray-600" id="petStatus">Kondisi: Senang 😊</p>
+</div><!-- Pet Stats -->
+<div class="grid grid-cols-3 gap-4 mb-6">
+<div class="bg-purple-50 rounded-xl p-4">
+<div class="text-2xl mb-2">
+🍽️
+</div>
+<div class="text-sm text-gray-600">
+Kenyang
+</div>
+<div class="text-lg font-bold text-purple-600" id="petHunger">
+100%
+</div>
+</div>
+<div class="bg-blue-50 rounded-xl p-4">
+<div class="text-2xl mb-2">
+💧
+</div>
+<div class="text-sm text-gray-600">
+Terhidrasi
+</div>
+<div class="text-lg font-bold text-blue-600" id="petThirst">
+100%
+</div>
+</div>
+<div class="bg-pink-50 rounded-xl p-4">
+<div class="text-2xl mb-2">
+❤️
+</div>
+<div class="text-sm text-gray-600">
+Kebahagiaan
+</div>
+<div class="text-lg font-bold text-pink-600" id="petHappiness">
+100%
+</div>
+</div>
+</div><!-- Rewards Progress -->
+<div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-6">
+<div class="flex justify-between items-center mb-3">
+<h3 class="text-lg font-bold text-gray-800">Progress Reward</h3><span class="text-2xl font-bold text-purple-600" id="rewardProgress">0/350</span>
+</div>
+<div class="w-full bg-gray-200 rounded-full h-4 mb-3">
+<div id="rewardProgressBar" class="bg-gradient-to-r from-purple-600 to-blue-600 h-4 rounded-full transition-all" style="width: 0%"></div>
+</div>
+<p class="text-sm text-gray-600 text-center">Kumpulkan 350 poin untuk mendapatkan reward gantungan kunci rajut!</p><button onclick="showRewards()" class="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> 🎁 Lihat Reward </button>
+</div>
+</div>
+</div><!-- Stats Tab -->
+<div id="statsTab" class="hidden">
+<div class="bg-white rounded-2xl p-6 shadow-md mb-6">
+<h2 class="text-2xl font-bold text-gray-800 mb-4">Statistik Bulan Ini</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<h3 class="font-bold text-gray-700 mb-3">Aktivitas Selesai</h3>
+<div class="space-y-2">
+<div class="flex justify-between items-center p-3 bg-purple-50 rounded-xl"><span class="flex items-center gap-2">🍽️ Makan</span> <span class="font-bold text-purple-600" id="statMeal">0</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-blue-50 rounded-xl"><span class="flex items-center gap-2">💧 Minum</span> <span class="font-bold text-blue-600" id="statDrink">0</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-green-50 rounded-xl"><span class="flex items-center gap-2">🏃 Olahraga</span> <span class="font-bold text-green-600" id="statExercise">0</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-pink-50 rounded-xl"><span class="flex items-center gap-2">😴 Tidur</span> <span class="font-bold text-pink-600" id="statSleep">0</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-orange-50 rounded-xl"><span class="flex items-center gap-2">📚 Belajar</span> <span class="font-bold text-orange-600" id="statStudy">0</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-cyan-50 rounded-xl"><span class="flex items-center gap-2">🚿 Mandi</span> <span class="font-bold text-cyan-600" id="statShower">0</span>
+</div>
+</div>
+</div>
+<div>
+<h3 class="font-bold text-gray-700 mb-3">Ringkasan</h3>
+<div class="space-y-4">
+<div class="bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-xl">
+<div class="text-sm text-gray-600 mb-1">
+Total Poin Bulan Ini
+</div>
+<div class="text-3xl font-bold text-purple-600" id="statTotalPoints">
+0
+</div>
+</div>
+<div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl">
+<div class="text-sm text-gray-600 mb-1">
+Total Tugas Selesai
+</div>
+<div class="text-3xl font-bold text-blue-600" id="statTotalTasks">
+0
+</div>
+</div>
+<div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl">
+<div class="text-sm text-gray-600 mb-1">
+Rata-rata Aktivitas/Hari
+</div>
+<div class="text-3xl font-bold text-pink-600" id="statAvgActivities">
+0
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- Add Task Modal -->
+<div id="addTaskModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<h3 class="text-2xl font-bold text-gray-800 mb-4">Tambah Tugas Baru</h3>
+<form id="addTaskForm" class="space-y-4">
+<div><label class="block text-gray-700 font-medium mb-2">Nama Tugas</label> <input type="text" id="taskTitle" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Misal: PR Matematika">
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Deadline</label> <input type="date" id="taskDeadline" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors">
+</div>
+<div class="flex gap-3"><button type="submit" id="addTaskButton" class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Tambah </button> <button type="button" onclick="closeAddTask()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Batal </button>
+</div>
+</form>
+</div>
+</div><!-- Rewards Modal -->
+<div id="rewardsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90%] overflow-y-auto">
+<h3 class="text-2xl font-bold text-gray-800 mb-4">🎁 Reward Gantungan Kunci</h3>
+<p class="text-gray-600 mb-6">Kumpulkan 350 poin untuk mendapatkan 1 spin reward! Ambil hadiahmu di BK (Bimbingan Konseling)</p>
+<div id="rewardsList" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6"></div><button onclick="closeRewards()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Tutup </button>
+</div>
+</div><!-- Settings Modal -->
+<div id="settingsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-4xl max-h-[90%] overflow-y-auto">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-2xl font-bold text-gray-800">⚙️ Pengaturan Aktivitas</h3><button onclick="showAddCustomActivity()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:shadow-lg transition-all"> + Tambah Aktivitas </button>
+</div>
+<div id="activitiesSettingsList" class="space-y-3 mb-6"></div><button onclick="closeSettings()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Tutup </button>
+</div>
+</div><!-- Add Custom Activity Modal -->
+<div id="addCustomActivityModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<h3 class="text-2xl font-bold text-gray-800 mb-4">Tambah Aktivitas Baru</h3>
+<form id="addCustomActivityForm" class="space-y-4">
+<div><label class="block text-gray-700 font-medium mb-2">Pilih Emoji</label>
+<div class="grid grid-cols-8 gap-2 mb-2 max-h-48 overflow-y-auto border-2 border-purple-200 rounded-xl p-2"><button type="button" onclick="selectEmoji('🏃')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🏃</button> <button type="button" onclick="selectEmoji('🧘')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🧘</button> <button type="button" onclick="selectEmoji('📖')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">📖</button> <button type="button" onclick="selectEmoji('✍️')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">✍️</button> <button type="button" onclick="selectEmoji('🎨')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🎨</button> <button type="button" onclick="selectEmoji('🎵')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🎵</button> <button type="button" onclick="selectEmoji('🎮')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🎮</button> <button type="button" onclick="selectEmoji('💻')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">💻</button> <button type="button" onclick="selectEmoji('📱')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">📱</button> <button type="button" onclick="selectEmoji('🎯')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🎯</button> <button type="button" onclick="selectEmoji('⚽')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">⚽</button> <button type="button" onclick="selectEmoji('🏀')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🏀</button> <button type="button" onclick="selectEmoji('🎾')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🎾</button> <button type="button" onclick="selectEmoji('🏊')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🏊</button> <button type="button" onclick="selectEmoji('🚴')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🚴</button> <button type="button" onclick="selectEmoji('🧹')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🧹</button> <button type="button" onclick="selectEmoji('🧺')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🧺</button> <button type="button" onclick="selectEmoji('🌱')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🌱</button> <button type="button" onclick="selectEmoji('🌸')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🌸</button> <button type="button" onclick="selectEmoji('🙏')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🙏</button> <button type="button" onclick="selectEmoji('💪')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">💪</button> <button type="button" onclick="selectEmoji('🧠')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">🧠</button> <button type="button" onclick="selectEmoji('❤️')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">❤️</button> <button type="button" onclick="selectEmoji('⭐')" class="emoji-selector text-3xl hover:bg-purple-100 rounded p-1">⭐</button>
+</div>
+<div class="flex items-center gap-2 p-3 bg-purple-50 rounded-xl"><span class="text-gray-700">Emoji Terpilih:</span> <span id="selectedEmojiDisplay" class="text-3xl">❓</span>
+</div>
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Nama Aktivitas</label> <input type="text" id="customActivityName" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Misal: Yoga Pagi, Membaca, dll">
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Waktu Pengingat</label> <input type="time" id="customActivityTime" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors">
+</div>
+<div><label class="block text-gray-700 font-medium mb-2">Pesan Pengingat</label> <input type="text" id="customActivityMessage" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Misal: Yuk yoga! Tenangkan pikiran">
+</div>
+<div class="flex gap-3"><button type="submit" id="addCustomActivityButton" class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Tambah </button> <button type="button" onclick="closeAddCustomActivity()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Batal </button>
+</div>
+</form>
+</div>
+</div><!-- Edit Pet Name Modal -->
+<div id="editPetNameModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<h3 class="text-2xl font-bold text-gray-800 mb-4">✏️ Edit Nama Hewan</h3>
+<form id="editPetNameForm" class="space-y-4">
+<div><label class="block text-gray-700 font-medium mb-2">Nama Baru</label> <input type="text" id="newPetName" required class="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors" placeholder="Masukkan nama baru">
+</div>
+<div class="flex gap-3"><button type="submit" id="editPetNameButton" class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all"> Simpan </button> <button type="button" onclick="closeEditPetName()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Batal </button>
+</div>
+</form>
+</div>
+</div><!-- Profile Modal -->
+<div id="profileModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-overlay flex items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<h3 class="text-2xl font-bold text-gray-800 mb-4">Profil</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-4 p-4 bg-purple-50 rounded-xl">
+<div class="text-4xl">
+👤
+</div>
+<div>
+<div class="text-sm text-gray-600">
+Nama
+</div>
+<div class="font-bold text-gray-800" id="profileName"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 bg-blue-50 rounded-xl">
+<div class="text-4xl" id="profilePetIcon">
+🐾
+</div>
+<div>
+<div class="text-sm text-gray-600">
+Hewan Peliharaan
+</div>
+<div class="font-bold text-gray-800" id="profilePetName"></div>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 bg-purple-50 rounded-xl">
+<div class="text-4xl">
+⭐
+</div>
+<div>
+<div class="text-sm text-gray-600">
+Total Poin
+</div>
+<div class="font-bold text-gray-800" id="profilePoints"></div>
+</div>
+</div>
+</div>
+<div class="flex gap-3 mt-6"><button onclick="closeProfile()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition-all"> Tutup </button> <button onclick="logout()" class="flex-1 bg-red-500 text-white py-3 rounded-xl font-bold hover:bg-red-600 transition-all"> Keluar </button>
+</div>
+</div>
+</div><!-- Toast Notification -->
+<div id="toast" class="hidden fixed top-4 right-4 bg-white rounded-xl shadow-lg p-4 z-50 max-w-sm">
+<div class="flex items-start gap-3">
+<div id="toastIcon" class="text-3xl"></div>
+<div class="flex-1">
+<div id="toastTitle" class="font-bold text-gray-800"></div>
+<div id="toastMessage" class="text-sm text-gray-600"></div>
+</div>
+</div>
+</div>
+<script>
+const defaultConfig = {
+app_title: "CARETIME",
+tagline: "Jaga kesehatan, raih prestasi!"
+};
+
+let allData = [];
+let currentUser = null;
+let selectedPet = null;
+let todayActivities = {
+meal: 0,
+drink: 0,
+exercise: false,
+sleep: false,
+study: false,
+shower: 0
+};
+
+const motivationalQuotes = [
+"Setiap hari adalah kesempatan baru untuk menjadi lebih baik! 💪",
+"Jaga kesehatanmu, karena itu investasi terbaikmu! 🌟",
+"Kamu luar biasa! Terus semangat ya! ✨",
+"Prestasi dimulai dari kebiasaan sehat setiap hari! 🏆",
+"Tubuh sehat, pikiran cerdas, prestasi gemilang! 🎯",
+"Satu langkah kecil hari ini, akan jadi pencapaian besar besok! 🚀",
+"Kamu bisa! Percaya pada dirimu sendiri! 💫",
+"Jangan lupa menjaga kesehatan sambil mengejar mimpi! 🌈",
+"Hari ini penuh dengan kemungkinan! Manfaatkan dengan baik! 🎨",
+"Kebiasaan baik adalah kunci kesuksesan! 🔑",
+"Tetap semangat! Kamu sedang menuju versi terbaikmu! 🌺",
+"Sehat itu keren! Terus jaga pola hidupmu ya! 😎",
+"Percaya diri dimulai dari tubuh yang sehat! 💖",
+"Ayo jaga kesehatan! Masa depanmu cerah menanti! 🌅",
+"Kamu hebat karena berusaha menjadi lebih baik setiap hari! 🎪"
+];
+
+const petMessages = {
+hungry: [
+"Aku laparr... Ayo makan bareng yuk! 🍽️",
+"Perutku bunyi nih... Waktunya makan! 😋",
+"Yuk makan! Aku udah nunggu dari tadi~ 🥺",
+"Hmm... aku pengen makan deh... 🍴"
+],
+thirsty: [
+"Aku haus nih... Yuk minum air! 💧",
+"Jangan lupa minum ya! Aku juga mau~ 💦",
+"Tenggorokan aku kering... Yuk minum! 🥤",
+"Aku butuh air... Kamu juga minum yaa! 💙"
+],
+sad: [
+"Aku sedih... Ayo kita olahraga! 😢",
+"Kamu lupa aku ya? Yuk olahraga bareng! 🥺",
+"Aku bosan nih... Main yuk? 😔",
+"Aku kesepian... Temani aku dong! 💔"
+],
+happy: [
+"Aku senang banget! Kamu hebat! 🤩",
+"Yay! Terima kasih sudah jaga kesehatan kita! 🎉",
+"Kamu yang terbaik! Aku bangga sama kamu! 💖",
+"Aku bahagia kalau kamu sehat! Terus semangat ya! ✨",
+"Keren! Kita tim yang solid! 🌟"
+],
+veryhappy: [
+"WOW! Kita luar biasa hari ini! 🌟✨",
+"Aku super senang! Kamu amazing! 🎊🎉",
+"Kita duo yang sempurna! Terus begini yaa! 💫",
+"Aku bangga banget sama kamu! You're the best! 🏆"
+],
+sleepy: [
+"Aku ngantuk nih... Yuk tidur! 😴",
+"Kayaknya kita butuh istirahat deh... 💤",
+"Waktunya tidur! Biar besok fresh lagi! 🌙",
+"Zzz... Ayo tidur yuk! 🛌"
+],
+motivated: [
+"Yuk belajar! Aku siap nemenin kamu! 📚",
+"Semangat belajar! Aku yakin kamu bisa! 💪",
+"Ayo raih prestasimu! Aku support kamu! 🎯",
+"Kamu pasti bisa! Aku percaya sama kamu! ⭐"
+]
+};
+
+let activities = [
+{ id: 'breakfast', name: 'Sarapan', icon: '🍳', time: '06:00', message: 'Yuk sarapan! Biar energimu penuh hari ini', type: 'meal', isDefault: true },
+{ id: 'lunch', name: 'Makan Siang', icon: '🍱', time: '12:00', message: 'Waktunya makan siang! Isi tenaga lagi yuk', type: 'meal', isDefault: true },
+{ id: 'dinner', name: 'Makan Malam', icon: '🍽️', time: '18:00', message: 'Yuk makan malam! Biar tubuhmu tetap sehat', type: 'meal', isDefault: true },
+{ id: 'drink1', name: 'Minum Air', icon: '💧', time: '07:00', message: 'Jangan lupa minum air! Tetap terhidrasi ya', type: 'drink', isDefault: true },
+{ id: 'drink2', name: 'Minum Air', icon: '💧', time: '09:00', message: 'Waktunya minum lagi! Jaga kesehatanmu', type: 'drink', isDefault: true },
+{ id: 'drink3', name: 'Minum Air', icon: '💧', time: '11:00', message: 'Minum air lagi yuk! Tubuhmu butuh hidrasi', type: 'drink', isDefault: true },
+{ id: 'drink4', name: 'Minum Air', icon: '💧', time: '13:00', message: 'Ayo minum! Biar segar kembali', type: 'drink', isDefault: true },
+{ id: 'drink5', name: 'Minum Air', icon: '💧', time: '15:00', message: 'Jangan lupa minum! Tetap semangat', type: 'drink', isDefault: true },
+{ id: 'drink6', name: 'Minum Air', icon: '💧', time: '17:00', message: 'Waktunya minum lagi! Jaga kesehatan', type: 'drink', isDefault: true },
+{ id: 'drink7', name: 'Minum Air', icon: '💧', time: '19:00', message: 'Minum air yuk! Hampir cukup nih', type: 'drink', isDefault: true },
+{ id: 'drink8', name: 'Minum Air', icon: '💧', time: '20:00', message: 'Terakhir! Minum air sebelum tidur', type: 'drink', isDefault: true },
+{ id: 'exercise', name: 'Olahraga', icon: '🏃', time: 'dynamic', message: 'Yuk olahraga! Biar badan sehat dan bugar', type: 'exercise', isDefault: true },
+{ id: 'sleep', name: 'Tidur', icon: '😴', time: '21:00', message: 'Yuk tidur! Udah waktunya istirahat nih', type: 'sleep', isDefault: true },
+{ id: 'study', name: 'Belajar', icon: '📚', time: '19:00', message: 'Waktunya belajar! Raih prestasi terbaikmu', type: 'study', isDefault: true },
+{ id: 'shower1', name: 'Mandi Pagi', icon: '🚿', time: 'dynamic', message: 'Yuk mandi! Biar segar dan wangi', type: 'shower', isDefault: true },
+{ id: 'shower2', name: 'Mandi Sore', icon: '🚿', time: '16:00', message: 'Waktunya mandi sore! Hilangkan lelahmu', type: 'shower', isDefault: true }
+];
+
+let selectedEmoji = '❓';
+
+const rewardTypes = [
+{ id: 1, name: 'Gantungan Kunci Semanggi Merah', emoji: '🍀', color: 'bg-red-100' },
+{ id: 2, name: 'Gantungan Kunci Semanggi Biru', emoji: '🍀', color: 'bg-blue-100' },
+{ id: 3, name: 'Gantungan Kunci Semanggi Hijau', emoji: '🍀', color: 'bg-green-100' },
+{ id: 4, name: 'Gantungan Kunci Semanggi Kuning', emoji: '🍀', color: 'bg-yellow-100' },
+{ id: 5, name: 'Gantungan Kunci Semanggi Ungu', emoji: '🍀', color: 'bg-purple-100' },
+{ id: 6, name: 'MYSTERY REWARD! 🎁', emoji: '❓', color: 'bg-gradient-to-r from-purple-200 to-blue-200' }
+];
+
+const dataHandler = {
+onDataChanged(data) {
+allData = data;
+if (currentUser) {
+updateUIFromData();
+}
+}
+};
+
+async function initApp() {
+const initResult = await window.dataSdk.init(dataHandler);
+if (!initResult.isOk) {
+showToast('❌', 'Error', 'Gagal menginisialisasi aplikasi');
+return;
+}
+
+if (window.elementSdk) {
+await window.elementSdk.init({
+defaultConfig: defaultConfig,
+onConfigChange: async (config) => {
+const titleEl = document.getElementById('appTitle');
+const taglineEl = document.getElementById('appTagline');
+if (titleEl) titleEl.textContent = config.app_title || defaultConfig.app_title;
+if (taglineEl) taglineEl.textContent = config.tagline || defaultConfig.tagline;
+},
+mapToCapabilities: (config) => ({
+recolorables: [],
+borderables: [],
+fontEditable: undefined,
+fontSizeable: undefined
+}),
+mapToEditPanelValues: (config) => new Map([
+["app_title", config.app_title || defaultConfig.app_title],
+["tagline", config.tagline || defaultConfig.tagline]
+])
+});
+}
+
+document.getElementById('authScreen').classList.remove('hidden');
+}
+
+function togglePasswordVisibility(inputId, iconId) {
+const input = document.getElementById(inputId);
+const icon = document.getElementById(iconId);
+
+if (input.type === 'password') {
+input.type = 'text';
+icon.innerHTML = `
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+`;
+} else {
+input.type = 'password';
+icon.innerHTML = `
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+`;
+}
+}
+
+function showRegisterForm() {
+document.getElementById('loginForm').classList.add('hidden');
+document.getElementById('registerForm').classList.remove('hidden');
+}
+
+function showLoginForm() {
+document.getElementById('registerForm').classList.add('hidden');
+document.getElementById('loginForm').classList.remove('hidden');
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+const button = document.getElementById('registerButton');
+button.disabled = true;
+button.textContent = 'Mendaftar...';
+
+const name = document.getElementById('registerName').value;
+const password = document.getElementById('registerPassword').value;
+
+if (password.length < 6) {
+showToast('⚠️', 'Perhatian', 'Password minimal 6 karakter');
+button.disabled = false;
+button.textContent = 'Daftar';
+return;
+}
+
+const existingUser = allData.find(d => d.type === 'user' && d.userName === name);
+if (existingUser) {
+showToast('⚠️', 'Perhatian', 'Nama sudah terdaftar. Silakan login atau gunakan nama lain.');
+button.disabled = false;
+button.textContent = 'Daftar';
+return;
+}
+
+const userId = 'user_' + Date.now();
+const createResult = await window.dataSdk.create({
+type: 'user',
+userId: userId,
+userName: name,
+password: password,
+pet: '',
+petName: '',
+points: 0,
+timestamp: new Date().toISOString(),
+date: new Date().toISOString().split('T')[0]
+});
+
+if (createResult.isOk) {
+showToast('🎉', 'Berhasil!', 'Akun berhasil dibuat! Sekarang pilih hewan peliharaanmu');
+currentUser = { userId, userName: name, password, points: 0 };
+setTimeout(() => {
+document.getElementById('authScreen').classList.add('hidden');
+document.getElementById('petSelectionScreen').classList.remove('hidden');
+}, 1500);
+} else {
+showToast('❌', 'Error', 'Gagal membuat akun');
+button.disabled = false;
+button.textContent = 'Daftar';
+}
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+const button = document.getElementById('loginButton');
+button.disabled = true;
+button.textContent = 'Masuk...';
+
+const name = document.getElementById('loginName').value;
+const password = document.getElementById('loginPassword').value;
+
+const user = allData.find(d => d.type === 'user' && d.userName === name && d.password === password);
+
+if (user) {
+currentUser = user;
+
+if (!user.pet || !user.petName) {
+document.getElementById('authScreen').classList.add('hidden');
+document.getElementById('petSelectionScreen').classList.remove('hidden');
+showToast('🎉', 'Selamat Datang!', 'Pilih hewan peliharaanmu!');
+} else {
+document.getElementById('authScreen').classList.add('hidden');
+showMainApp();
+showToast('🎉', 'Selamat Datang Kembali!', `Halo ${name}! ${user.petName} merindukanmu! 💖`);
+}
+} else {
+showToast('❌', 'Gagal', 'Nama atau password salah');
+button.disabled = false;
+button.textContent = 'Masuk';
+}
+});
+
+function selectPet(pet) {
+selectedPet = pet;
+
+document.querySelectorAll('.pet-select-card').forEach(card => {
+card.classList.remove('selected');
+});
+event.currentTarget.classList.add('selected');
+
+document.getElementById('selectedPetDisplay').textContent = pet;
+document.getElementById('petNameSection').classList.remove('hidden');
+}
+
+async function confirmPetSelection() {
+const petName = document.getElementById('petNameInput').value.trim();
+
+if (!petName) {
+showToast('⚠️', 'Perhatian', 'Beri nama hewan peliharaanmu dulu!');
+return;
+}
+
+if (!selectedPet) {
+showToast('⚠️', 'Perhatian', 'Pilih hewan peliharaanmu dulu!');
+return;
+}
+
+const userRecord = allData.find(d => d.type === 'user' && d.userId === currentUser.userId);
+if (userRecord) {
+userRecord.pet = selectedPet;
+userRecord.petName = petName;
+
+const updateResult = await window.dataSdk.update(userRecord);
+if (updateResult.isOk) {
+currentUser.pet = selectedPet;
+currentUser.petName = petName;
+
+document.getElementById('petSelectionScreen').classList.add('hidden');
+showMainApp();
+showToast('🎉', 'Sempurna!', `${petName} sekarang menjadi teman setiamu! 💖`);
+}
+}
+}
+
+function showMainApp() {
+document.getElementById('mainApp').classList.remove('hidden');
+document.getElementById('welcomeName').textContent = currentUser.userName;
+
+// Show daily motivation
+const motivationEl = document.getElementById('dailyMotivation');
+if (motivationEl) {
+motivationEl.textContent = getDailyMotivation();
+}
+
+checkDailyReset();
+updateDisplay();
+renderActivities();
+setupNotifications();
+requestNotificationPermission();
+}
+
+function checkDailyReset() {
+const today = new Date().toISOString().split('T')[0];
+const lastActivity = allData
+.filter(d => d.type === 'activity' && d.userId === currentUser.userId)
+.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+
+if (!lastActivity || lastActivity.date !== today) {
+todayActivities = {
+meal: 0,
+drink: 0,
+exercise: false,
+sleep: false,
+study: false,
+shower: 0
+};
+} else {
+const todayActivitiesData = allData.filter(
+d => d.type === 'activity' && d.userId === currentUser.userId && d.date === today
+);
+
+todayActivities.meal = todayActivitiesData.filter(a => a.activityType === 'meal').length;
+todayActivities.drink = todayActivitiesData.filter(a => a.activityType === 'drink').length;
+todayActivities.shower = todayActivitiesData.filter(a => a.activityType === 'shower').length;
+todayActivities.exercise = todayActivitiesData.some(a => a.activityType === 'exercise');
+todayActivities.sleep = todayActivitiesData.some(a => a.activityType === 'sleep');
+todayActivities.study = todayActivitiesData.some(a => a.activityType === 'study');
+}
+}
+
+function renderActivities() {
+const container = document.getElementById('activitiesList');
+container.innerHTML = '';
+
+const now = new Date();
+const currentHour = now.getHours();
+const currentMinute = now.getMinutes();
+const currentTime = currentHour * 60 + currentMinute;
+const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+const today = new Date().toISOString().split('T')[0];
+
+activities.forEach(activity => {
+let displayTime = activity.time;
+let scheduledTime = activity.time;
+
+if (activity.id === 'exercise') {
+displayTime = isWeekend ? '06:00' : '05:00';
+scheduledTime = isWeekend ? '06:00' : '05:00';
+} else if (activity.id === 'shower1') {
+displayTime = isWeekend ? 'Bebas' : '05:00';
+scheduledTime = isWeekend ? '00:00' : '05:00';
+}
+
+const card = document.createElement('div');
+card.className = 'activity-card flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl';
+
+let isCompleted = false;
+if (activity.type === 'meal') {
+isCompleted = todayActivities.meal >= (activity.id === 'breakfast' ? 1 : activity.id === 'lunch' ? 2 : 3);
+} else if (activity.type === 'drink') {
+const drinkNum = parseInt(activity.id.replace('drink', ''));
+isCompleted = todayActivities.drink >= drinkNum;
+} else if (activity.type === 'shower') {
+isCompleted = todayActivities.shower >= (activity.id === 'shower1' ? 1 : 2);
+} else if (activity.type === 'custom') {
+isCompleted = allData.some(d =>
+d.type === 'activity' &&
+d.userId === currentUser.userId &&
+d.activityType === activity.id &&
+d.date === today
+);
+} else {
+isCompleted = todayActivities[activity.type];
+}
+
+let isTimeToComplete = false;
+if (scheduledTime === 'dynamic' || scheduledTime === 'Bebas') {
+isTimeToComplete = true;
+} else {
+const [schedHour, schedMin] = scheduledTime.split(':').map(Number);
+const schedTime = schedHour * 60 + schedMin;
+isTimeToComplete = currentTime >= schedTime;
+}
+
+let buttonClass = '';
+let buttonText = '';
+let buttonDisabled = '';
+
+if (isCompleted) {
+buttonClass = 'bg-green-500';
+buttonText = '✓ Selesai';
+buttonDisabled = 'disabled';
+} else if (!isTimeToComplete) {
+buttonClass = 'bg-gray-300 cursor-not-allowed';
+buttonText = '🔒 Belum Waktunya';
+buttonDisabled = 'disabled';
+} else {
+buttonClass = 'bg-gradient-to-r from-purple-600 to-blue-600 hover:shadow-lg';
+buttonText = 'Selesai';
+buttonDisabled = '';
+}
+
+card.innerHTML = `
+<div class="flex items-center gap-3">
+<div class="text-3xl">${activity.icon}</div>
+<div>
+<div class="font-bold text-gray-800">${activity.name}</div>
+<div class="text-sm text-gray-600">⏰ ${displayTime}</div>
+</div>
+</div>
+<button onclick="completeActivity('${activity.id}', '${activity.type}')"
+class="px-4 py-2 ${buttonClass} text-white rounded-xl font-medium transition-all"
+${buttonDisabled}>
+${buttonText}
+</button>
+`;
+
+container.appendChild(card);
+});
+}
+
+async function completeActivity(activityId, type) {
+const activity = activities.find(a => a.id === activityId);
+if (!activity) return;
+
+if (type === 'meal' && todayActivities.meal >= 3) return;
+if (type === 'drink' && todayActivities.drink >= 8) return;
+if (type === 'shower' && todayActivities.shower >= 2) return;
+if ((type === 'exercise' || type === 'sleep' || type === 'study') && todayActivities[type]) return;
+
+if (type === 'custom') {
+const customCompleted = allData.find(d =>
+d.type === 'activity' &&
+d.userId === currentUser.userId &&
+d.activityType === activityId &&
+d.date === new Date().toISOString().split('T')[0]
+);
+if (customCompleted) return;
+}
+
+const createResult = await window.dataSdk.create({
+type: 'activity',
+userId: currentUser.userId,
+activityType: type === 'custom' ? activityId : type,
+timestamp: new Date().toISOString(),
+date: new Date().toISOString().split('T')[0],
+completed: true
+});
+
+if (createResult.isOk) {
+if (type === 'meal') todayActivities.meal++;
+else if (type === 'drink') todayActivities.drink++;
+else if (type === 'shower') todayActivities.shower++;
+else todayActivities[type] = true;
+
+const userRecord = allData.find(d => d.type === 'user' && d.userId === currentUser.userId);
+if (userRecord) {
+userRecord.points = (userRecord.points || 0) + 1;
+await window.dataSdk.update(userRecord);
+currentUser.points = userRecord.points;
+}
+
+renderActivities();
+updateDisplay();
+showToast(activity.icon, 'Mantap!', `${activity.name} selesai! +1 poin ⭐`);
+
+if (currentUser.pet) {
+showToast(currentUser.pet, currentUser.petName, `Yeay! ${currentUser.petName} juga ${activity.name.toLowerCase()}! 🎉`);
+}
+}
+}
+
+function updateDisplay() {
+const userPoints = currentUser.points || 0;
+document.getElementById('totalPoints').textContent = userPoints;
+document.getElementById('todayPoints').textContent = userPoints;
+document.getElementById('mealCount').textContent = `${todayActivities.meal}/3`;
+document.getElementById('drinkCount').textContent = `${todayActivities.drink}/8`;
+
+const rewardProgress = Math.min(userPoints, 350);
+const rewardPercent = (rewardProgress / 350) * 100;
+
+const progressEl = document.getElementById('rewardProgress');
+const progressBarEl = document.getElementById('rewardProgressBar');
+if (progressEl) progressEl.textContent = `${rewardProgress}/350`;
+if (progressBarEl) progressBarEl.style.width = `${rewardPercent}%`;
+
+if (currentUser.pet) {
+const petEl = document.getElementById('currentPet');
+const petNameEl = document.getElementById('petName');
+if (petEl) petEl.textContent = currentUser.pet;
+if (petNameEl) petNameEl.textContent = currentUser.petName;
+updatePetStats();
+}
+}
+
+function updatePetStats() {
+const hungerPercent = Math.min((todayActivities.meal / 3) * 100, 100);
+const thirstPercent = Math.min((todayActivities.drink / 8) * 100, 100);
+const happinessPercent = Math.min(((currentUser.points || 0) / 10) * 100, 100);
+
+const hungerEl = document.getElementById('petHunger');
+const thirstEl = document.getElementById('petThirst');
+const happinessEl = document.getElementById('petHappiness');
+const statusEl = document.getElementById('petStatus');
+const expressionEl = document.getElementById('petExpression');
+const chatTextEl = document.getElementById('petChatText');
+
+if (hungerEl) hungerEl.textContent = `${Math.round(hungerPercent)}%`;
+if (thirstEl) thirstEl.textContent = `${Math.round(thirstPercent)}%`;
+if (happinessEl) happinessEl.textContent = `${Math.round(happinessPercent)}%`;
+
+let status = 'Senang 😊';
+let expression = '😊';
+let messageCategory = 'happy';
+
+if (hungerPercent < 30) {
+status = 'Lapar 😢';
+expression = '😢';
+messageCategory = 'hungry';
+} else if (thirstPercent < 30) {
+status = 'Haus 😥';
+expression = '😥';
+messageCategory = 'thirsty';
+} else if (hungerPercent < 50 || thirstPercent < 50) {
+status = 'Kurang Sehat 😔';
+expression = '😔';
+messageCategory = 'sad';
+} else if (happinessPercent > 90) {
+status = 'Sangat Senang 🤩';
+expression = '🤩';
+messageCategory = 'veryhappy';
+} else if (happinessPercent > 60) {
+status = 'Senang 😊';
+expression = '😊';
+messageCategory = 'happy';
+} else {
+status = 'Biasa Saja 😐';
+expression = '😐';
+messageCategory = 'sad';
+}
+
+const hour = new Date().getHours();
+if (hour >= 21 || hour < 6) {
+if (!todayActivities.sleep) {
+status = 'Ngantuk 😴';
+expression = '😴';
+messageCategory = 'sleepy';
+}
+}
+
+if (hour >= 19 && hour < 21 && !todayActivities.study) {
+messageCategory = 'motivated';
+}
+
+if (statusEl) statusEl.textContent = `Kondisi: ${status}`;
+if (expressionEl) expressionEl.textContent = expression;
+
+if (chatTextEl && petMessages[messageCategory]) {
+const messages = petMessages[messageCategory];
+const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+chatTextEl.textContent = randomMessage;
+}
+}
+
+function getDailyMotivation() {
+const today = new Date();
+const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+const index = dayOfYear % motivationalQuotes.length;
+return motivationalQuotes[index];
+}
+
+function updateUIFromData() {
+const userTasks = allData.filter(d => d.type === 'task' && d.userId === currentUser.userId && !d.completed);
+const tasksList = document.getElementById('tasksList');
+
+if (!tasksList) return;
+
+if (userTasks.length === 0) {
+tasksList.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada tugas. Tambahkan tugas pertamamu! 📝</div>';
+} else {
+tasksList.innerHTML = '';
+userTasks.sort((a, b) => new Date(a.taskDeadline) - new Date(b.taskDeadline)).forEach(task => {
+const taskCard = document.createElement('div');
+taskCard.className = 'flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl';
+
+const deadline = new Date(task.taskDeadline);
+const daysLeft = Math.ceil((deadline - new Date()) / (1000 * 60 * 60 * 24));
+
+taskCard.innerHTML = `
+<div>
+<div class="font-bold text-gray-800">${task.taskTitle}</div>
+<div class="text-sm text-gray-600">📅 ${new Date(task.taskDeadline).toLocaleDateString('id-ID')} (${daysLeft} hari lagi)</div>
+</div>
+<button onclick="deleteTask('${task.__backendId}')"
+class="px-4 py-2 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-all">
+Hapus
+</button>
+`;
+tasksList.appendChild(taskCard);
+});
+}
+
+const monthActivities = allData.filter(d =>
+d.type === 'activity' &&
+d.userId === currentUser.userId &&
+new Date(d.timestamp).getMonth() === new Date().getMonth()
+);
+
+const statMealEl = document.getElementById('statMeal');
+const statDrinkEl = document.getElementById('statDrink');
+const statExerciseEl = document.getElementById('statExercise');
+const statSleepEl = document.getElementById('statSleep');
+const statStudyEl = document.getElementById('statStudy');
+const statShowerEl = document.getElementById('statShower');
+
+if (statMealEl) statMealEl.textContent = monthActivities.filter(a => a.activityType === 'meal').length;
+if (statDrinkEl) statDrinkEl.textContent = monthActivities.filter(a => a.activityType === 'drink').length;
+if (statExerciseEl) statExerciseEl.textContent = monthActivities.filter(a => a.activityType === 'exercise').length;
+if (statSleepEl) statSleepEl.textContent = monthActivities.filter(a => a.activityType === 'sleep').length;
+if (statStudyEl) statStudyEl.textContent = monthActivities.filter(a => a.activityType === 'study').length;
+if (statShowerEl) statShowerEl.textContent = monthActivities.filter(a => a.activityType === 'shower').length;
+
+const statTotalPointsEl = document.getElementById('statTotalPoints');
+const statTotalTasksEl = document.getElementById('statTotalTasks');
+
+if (statTotalPointsEl) statTotalPointsEl.textContent = currentUser.points || 0;
+if (statTotalTasksEl) statTotalTasksEl.textContent = allData.filter(d => d.type === 'task' && d.userId === currentUser.userId && d.completed).length;
+}
+
+function showAddTask() {
+document.getElementById('addTaskModal').classList.remove('hidden');
+}
+
+function closeAddTask() {
+document.getElementById('addTaskModal').classList.add('hidden');
+document.getElementById('addTaskForm').reset();
+}
+
+document.getElementById('addTaskForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+const button = document.getElementById('addTaskButton');
+button.disabled = true;
+button.textContent = 'Menambahkan...';
+
+const title = document.getElementById('taskTitle').value;
+const deadline = document.getElementById('taskDeadline').value;
+
+const createResult = await window.dataSdk.create({
+type: 'task',
+userId: currentUser.userId,
+taskTitle: title,
+taskDeadline: deadline,
+completed: false,
+timestamp: new Date().toISOString(),
+date: new Date().toISOString().split('T')[0]
+});
+
+if (createResult.isOk) {
+closeAddTask();
+showToast('✅', 'Berhasil!', 'Tugas berhasil ditambahkan');
+button.disabled = false;
+button.textContent = 'Tambah';
+} else {
+showToast('❌', 'Error', 'Gagal menambahkan tugas');
+button.disabled = false;
+button.textContent = 'Tambah';
+}
+});
+
+async function deleteTask(backendId) {
+const task = allData.find(d => d.__backendId === backendId);
+if (!task) return;
+
+const deleteResult = await window.dataSdk.delete(task);
+if (deleteResult.isOk) {
+showToast('✅', 'Berhasil!', 'Tugas berhasil dihapus');
+} else {
+showToast('❌', 'Error', 'Gagal menghapus tugas');
+}
+}
+
+function showRewards() {
+const modal = document.getElementById('rewardsModal');
+const rewardsList = document.getElementById('rewardsList');
+
+rewardsList.innerHTML = '';
+rewardTypes.forEach(reward => {
+const card = document.createElement('div');
+card.className = `reward-card ${reward.color} p-4 rounded-xl text-center`;
+card.innerHTML = `
+<div class="text-4xl mb-2">${reward.emoji}</div>
+<div class="text-sm font-medium text-gray-800">${reward.name}</div>
+`;
+rewardsList.appendChild(card);
+});
+
+modal.classList.remove('hidden');
+}
+
+function closeRewards() {
+document.getElementById('rewardsModal').classList.add('hidden');
+}
+
+function showProfile() {
+document.getElementById('profileName').textContent = currentUser.userName;
+document.getElementById('profilePetIcon').textContent = currentUser.pet || '🐾';
+document.getElementById('profilePetName').textContent = currentUser.petName || 'Belum ada';
+document.getElementById('profilePoints').textContent = `${currentUser.points || 0} poin`;
+document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function closeProfile() {
+document.getElementById('profileModal').classList.add('hidden');
+}
+
+function showEditPetName() {
+document.getElementById('newPetName').value = currentUser.petName || '';
+document.getElementById('editPetNameModal').classList.remove('hidden');
+}
+
+function closeEditPetName() {
+document.getElementById('editPetNameModal').classList.add('hidden');
+document.getElementById('editPetNameForm').reset();
+}
+
+document.getElementById('editPetNameForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+const button = document.getElementById('editPetNameButton');
+button.disabled = true;
+button.textContent = 'Menyimpan...';
+
+const newName = document.getElementById('newPetName').value.trim();
+
+if (!newName) {
+showToast('⚠️', 'Perhatian', 'Nama tidak boleh kosong!');
+button.disabled = false;
+button.textContent = 'Simpan';
+return;
+}
+
+const userRecord = allData.find(d => d.type === 'user' && d.userId === currentUser.userId);
+if (userRecord) {
+const oldName = userRecord.petName;
+userRecord.petName = newName;
+
+const updateResult = await window.dataSdk.update(userRecord);
+if (updateResult.isOk) {
+currentUser.petName = newName;
+document.getElementById('petName').textContent = newName;
+document.getElementById('profilePetName').textContent = newName;
+
+closeEditPetName();
+showToast('🎉', 'Berhasil!', `${oldName} sekarang bernama ${newName}! 💖`);
+button.disabled = false;
+button.textContent = 'Simpan';
+} else {
+showToast('❌', 'Error', 'Gagal mengubah nama');
+button.disabled = false;
+button.textContent = 'Simpan';
+}
+}
+});
+
+function logout() {
+currentUser = null;
+document.getElementById('mainApp').classList.add('hidden');
+document.getElementById('authScreen').classList.remove('hidden');
+document.getElementById('loginForm').classList.remove('hidden');
+document.getElementById('registerForm').classList.add('hidden');
+document.getElementById('loginForm').reset();
+showToast('👋', 'Sampai Jumpa!', 'Berhasil keluar. Sampai jumpa lagi!');
+}
+
+function showSettings() {
+loadActivitiesFromDB();
+renderActivitiesSettings();
+document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+document.getElementById('settingsModal').classList.add('hidden');
+}
+
+function loadActivitiesFromDB() {
+const userActivities = allData.filter(d => d.type === 'activityConfig' && d.userId === currentUser.userId);
+
+userActivities.forEach(config => {
+const existingIndex = activities.findIndex(a => a.id === config.activityId);
+if (existingIndex === -1) {
+activities.push({
+id: config.activityId,
+name: config.name,
+icon: config.icon,
+time: config.time,
+message: config.message,
+type: 'custom',
+isDefault: false
+});
+} else {
+activities[existingIndex].time = config.time;
+if (config.icon) activities[existingIndex].icon = config.icon;
+if (config.message) activities[existingIndex].message = config.message;
+}
+});
+}
+
+function renderActivitiesSettings() {
+const container = document.getElementById('activitiesSettingsList');
+container.innerHTML = '';
+
+activities.forEach(activity => {
+const card = document.createElement('div');
+card.className = 'flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl';
+
+const timeValue = activity.time === 'dynamic' ? '' : activity.time;
+const isEditable = activity.time !== 'dynamic';
+
+card.innerHTML = `
+<div class="flex items-center gap-3 flex-1">
+<div class="text-3xl">${activity.icon}</div>
+<div class="flex-1">
+<div class="font-bold text-gray-800">${activity.name}</div>
+<div class="text-sm text-gray-600">${activity.message}</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+${isEditable ? `
+<input type="time" value="${timeValue}"
+onchange="updateActivityTime('${activity.id}', this.value)"
+class="px-3 py-2 border-2 border-purple-200 rounded-xl focus:outline-none focus:border-purple-500 transition-colors">
+` : `
+<span class="px-3 py-2 bg-gray-100 rounded-xl text-gray-600 text-sm">Waktu Fleksibel</span>
+`}
+${!activity.isDefault ? `
+<button onclick="deleteCustomActivity('${activity.id}')"
+class="px-3 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all">
+🗑️
+</button>
+` : ''}
+</div>
+`;
+
+container.appendChild(card);
+});
+}
+
+async function updateActivityTime(activityId, newTime) {
+const activity = activities.find(a => a.id === activityId);
+if (!activity) return;
+
+activity.time = newTime;
+
+const existingConfig = allData.find(d =>
+d.type === 'activityConfig' &&
+d.userId === currentUser.userId &&
+d.activityId === activityId
+);
+
+if (existingConfig) {
+existingConfig.time = newTime;
+const updateResult = await window.dataSdk.update(existingConfig);
+if (updateResult.isOk) {
+showToast('✅', 'Berhasil!', `Waktu ${activity.name} diubah ke ${newTime}`);
+renderActivities();
+}
+} else {
+const createResult = await window.dataSdk.create({
+type: 'activityConfig',
+userId: currentUser.userId,
+activityId: activityId,
+name: activity.name,
+icon: activity.icon,
+time: newTime,
+message: activity.message,
+timestamp: new Date().toISOString(),
+date: new Date().toISOString().split('T')[0]
+});
+
+if (createResult.isOk) {
+showToast('✅', 'Berhasil!', `Waktu ${activity.name} diubah ke ${newTime}`);
+renderActivities();
+}
+}
+}
+
+function showAddCustomActivity() {
+selectedEmoji = '❓';
+document.getElementById('selectedEmojiDisplay').textContent = selectedEmoji;
+document.getElementById('addCustomActivityModal').classList.remove('hidden');
+}
+
+function closeAddCustomActivity() {
+document.getElementById('addCustomActivityModal').classList.add('hidden');
+document.getElementById('addCustomActivityForm').reset();
+selectedEmoji = '❓';
+}
+
+function selectEmoji(emoji) {
+selectedEmoji = emoji;
+document.getElementById('selectedEmojiDisplay').textContent = emoji;
+
+document.querySelectorAll('.emoji-selector').forEach(btn => {
+btn.classList.remove('bg-purple-200', 'ring-2', 'ring-purple-500');
+});
+event.target.classList.add('bg-purple-200', 'ring-2', 'ring-purple-500');
+}
+
+document.getElementById('addCustomActivityForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+const button = document.getElementById('addCustomActivityButton');
+button.disabled = true;
+button.textContent = 'Menambahkan...';
+
+const name = document.getElementById('customActivityName').value;
+const time = document.getElementById('customActivityTime').value;
+const message = document.getElementById('customActivityMessage').value;
+
+if (selectedEmoji === '❓') {
+showToast('⚠️', 'Perhatian', 'Pilih emoji dulu!');
+button.disabled = false;
+button.textContent = 'Tambah';
+return;
+}
+
+const activityId = 'custom_' + Date.now();
+
+const createResult = await window.dataSdk.create({
+type: 'activityConfig',
+userId: currentUser.userId,
+activityId: activityId,
+name: name,
+icon: selectedEmoji,
+time: time,
+message: message,
+timestamp: new Date().toISOString(),
+date: new Date().toISOString().split('T')[0]
+});
+
+if (createResult.isOk) {
+activities.push({
+id: activityId,
+name: name,
+icon: selectedEmoji,
+time: time,
+message: message,
+type: 'custom',
+isDefault: false
+});
+
+closeAddCustomActivity();
+renderActivitiesSettings();
+renderActivities();
+showToast('🎉', 'Berhasil!', `Aktivitas "${name}" berhasil ditambahkan!`);
+button.disabled = false;
+button.textContent = 'Tambah';
+} else {
+showToast('❌', 'Error', 'Gagal menambahkan aktivitas');
+button.disabled = false;
+button.textContent = 'Tambah';
+}
+});
+
+async function deleteCustomActivity(activityId) {
+const activity = activities.find(a => a.id === activityId);
+if (!activity) return;
+
+const config = allData.find(d =>
+d.type === 'activityConfig' &&
+d.userId === currentUser.userId &&
+d.activityId === activityId
+);
+
+if (config) {
+const deleteResult = await window.dataSdk.delete(config);
+if (deleteResult.isOk) {
+activities = activities.filter(a => a.id !== activityId);
+renderActivitiesSettings();
+renderActivities();
+showToast('✅', 'Berhasil!', `Aktivitas "${activity.name}" dihapus`);
+}
+}
+}
+
+function showTab(tab) {
+document.getElementById('homeTab').classList.add('hidden');
+document.getElementById('petTab').classList.add('hidden');
+document.getElementById('statsTab').classList.add('hidden');
+
+document.getElementById('tabHome').classList.remove('border-purple-600', 'text-purple-600');
+document.getElementById('tabPet').classList.remove('border-purple-600', 'text-purple-600');
+document.getElementById('tabStats').classList.remove('border-purple-600', 'text-purple-600');
+
+document.getElementById('tabHome').classList.add('border-transparent', 'text-gray-500');
+document.getElementById('tabPet').classList.add('border-transparent', 'text-gray-500');
+document.getElementById('tabStats').classList.add('border-transparent', 'text-gray-500');
+
+if (tab === 'home') {
+document.getElementById('homeTab').classList.remove('hidden');
+document.getElementById('tabHome').classList.remove('border-transparent', 'text-gray-500');
+document.getElementById('tabHome').classList.add('border-purple-600', 'text-purple-600');
+} else if (tab === 'pet') {
+document.getElementById('petTab').classList.remove('hidden');
+document.getElementById('tabPet').classList.remove('border-transparent', 'text-gray-500');
+document.getElementById('tabPet').classList.add('border-purple-600', 'text-purple-600');
+} else if (tab === 'stats') {
+document.getElementById('statsTab').classList.remove('hidden');
+document.getElementById('tabStats').classList.remove('border-transparent', 'text-gray-500');
+document.getElementById('tabStats').classList.add('border-purple-600', 'text-purple-600');
+}
+}
+
+function showToast(icon, title, message) {
+const toast = document.getElementById('toast');
+document.getElementById('toastIcon').textContent = icon;
+document.getElementById('toastTitle').textContent = title;
+document.getElementById('toastMessage').textContent = message;
+
+toast.classList.remove('hidden');
+toast.classList.add('bounce-animation');
+
+setTimeout(() => {
+toast.classList.add('hidden');
+toast.classList.remove('bounce-animation');
+}, 3000);
+}
+
+function requestNotificationPermission() {
+if ('Notification' in window && Notification.permission === 'default') {
+Notification.requestPermission().then(permission => {
+if (permission === 'granted') {
+showToast('🔔', 'Notifikasi Aktif!', 'Kamu akan dapat pengingat meskipun web tertutup!');
+registerServiceWorker();
+}
+});
+} else if (Notification.permission === 'granted') {
+registerServiceWorker();
+}
+}
+
+function registerServiceWorker() {
+if ('serviceWorker' in navigator) {
+const swCode = `
+self.addEventListener('push', function(event) {
+const data = event.data ? event.data.json() : {};
+const options = {
+body: data.body || 'Jangan lupa jaga kesehatanmu!',
+icon: data.icon || '/favicon.ico',
+badge: '/favicon.ico',
+vibrate: [200, 100, 200],
+tag: data.tag || 'caretime-notification',
+requireInteraction: false
+};
+event.waitUntil(
+self.registration.showNotification(data.title || 'CARETIME', options)
+);
+});
+`;
+
+const blob = new Blob([swCode], { type: 'application/javascript' });
+const swUrl = URL.createObjectURL(blob);
+
+navigator.serviceWorker.register(swUrl).catch(err => {
+console.log('Service Worker registration failed:', err);
+});
+}
+}
+
+function setupNotifications() {
+setInterval(() => {
+checkScheduledNotifications();
+}, 60000);
+
+checkScheduledNotifications();
+}
+
+function checkScheduledNotifications() {
+const now = new Date();
+const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+
+activities.forEach(activity => {
+let notifTime = activity.time;
+
+if (activity.id === 'exercise') {
+notifTime = isWeekend ? '06:00' : '05:00';
+} else if (activity.id === 'shower1') {
+notifTime = isWeekend ? '07:00' : '05:00';
+}
+
+if (notifTime === currentTime) {
+let shouldNotify = false;
+
+if (activity.type === 'meal' && todayActivities.meal < 3) shouldNotify = true;
+else if (activity.type === 'drink' && todayActivities.drink < 8) shouldNotify = true;
+else if (activity.type === 'shower' && todayActivities.shower < 2) shouldNotify = true;
+else if ((activity.type === 'exercise' || activity.type === 'sleep' || activity.type === 'study') && !todayActivities[activity.type]) shouldNotify = true;
+
+if (shouldNotify) {
+sendNotification(activity.icon, activity.name, activity.message);
+}
+}
+});
+}
+
+function sendNotification(icon, title, body) {
+if ('Notification' in window && Notification.permission === 'granted') {
+const notification = new Notification(title, {
+body: body,
+icon: '/favicon.ico',
+badge: '/favicon.ico',
+tag: 'caretime-' + Date.now(),
+requireInteraction: false,
+silent: false
+});
+
+setTimeout(() => notification.close(), 10000);
+
+notification.onclick = function() {
+window.focus();
+this.close();
+};
+}
+
+if (document.visibilityState === 'visible') {
+showToast(icon, title, body);
+}
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a0bd923647e6312',t:'MTc2MzUxNDgzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
